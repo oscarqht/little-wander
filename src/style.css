@@ -1,0 +1,143 @@
+:root {
+  --ink: #2f2a56;
+  --violet: #8d7de0;
+  --cream: #fff8ec;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #ccdbf2; }
+body {
+  font-family: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  color: var(--cream);
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+#title {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.1rem;
+  padding: 0 clamp(1.5rem, 8vw, 8rem);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.ready #title { opacity: 1; }
+#title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(38 44 92 / 0.46), rgb(38 44 92 / 0.16) 42%, transparent 62%);
+}
+h1 {
+  font-size: clamp(3.4rem, 9.5vw, 8.2rem);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  text-shadow: 0 0.03em 0.35em rgb(38 34 86 / 0.35);
+}
+#title p { font-size: clamp(1.05rem, 1.6vw, 1.35rem); line-height: 1.45; max-width: 25ch; text-shadow: 0 1px 12px rgb(38 34 86 / 0.6); }
+#begin {
+  pointer-events: auto;
+  margin-top: 0.5rem;
+  padding: 0.72em 1.5em 0.78em;
+  font: 600 1.2rem/1 'Fredoka', ui-rounded, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  border: 0;
+  border-radius: 1.1em;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+#begin:hover { background: #ffe6b4; transform: translateY(-2px); }
+#begin:active { transform: translateY(1px) scale(0.98); }
+:focus-visible { outline: 3px solid #ffd27d; outline-offset: 3px; }
+.playing #title { opacity: 0; visibility: hidden; transition: opacity 0.7s ease, visibility 0s 0.7s; }
+
+#hints {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.6rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1.5rem;
+  padding: 0.7rem 1.25rem;
+  font-size: 1rem;
+  white-space: nowrap;
+  background: rgb(41 42 88 / 0.55);
+  border-radius: 1.1rem;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+#hints b { font-weight: 600; color: #ffe0a3; margin-right: 0.35em; }
+.playing #hints { opacity: 1; transition-delay: 0.9s; }
+.quiet #hints { opacity: 0; transition-delay: 0s; }
+#hints .touch { display: none; }
+@media (pointer: coarse) {
+  #hints .keys { display: none; }
+  #hints .touch { display: inline; }
+}
+@media (max-width: 640px) {
+  #hints { gap: 1rem; font-size: 0.9rem; }
+}
+
+#mute {
+  position: fixed;
+  top: max(1.1rem, env(safe-area-inset-top));
+  right: 1.1rem;
+  width: 2.9rem;
+  height: 2.9rem;
+  display: grid;
+  place-items: center;
+  color: var(--cream);
+  background: rgb(41 42 88 / 0.4);
+  border: 0;
+  border-radius: 1rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.6s ease, background 0.2s ease;
+}
+.ready #mute { opacity: 1; }
+.quiet #mute:not(:hover):not(:focus-visible) { opacity: 0.45; }
+#mute:hover { background: rgb(41 42 88 / 0.65); }
+#mute svg { width: 1.45rem; height: 1.45rem; }
+#mute .off, #mute[aria-pressed='true'] .on { display: none; }
+#mute[aria-pressed='true'] .off { display: inline; }
+.bare #mute, .bare #hints { opacity: 0 !important; }
+
+#stick {
+  display: none;
+  position: fixed;
+  width: 7rem;
+  height: 7rem;
+  margin: -3.5rem 0 0 -3.5rem;
+  border-radius: 50%;
+  background: rgb(255 248 236 / 0.16);
+  pointer-events: none;
+}
+#stick::after {
+  content: '';
+  position: absolute;
+  inset: 2.1rem;
+  border-radius: 50%;
+  background: rgb(255 248 236 / 0.7);
+  transform: translate(var(--x, 0), var(--y, 0));
+}
+#sorry { display: none; position: fixed; inset: 0; place-content: center; padding: 2rem; text-align: center; font-size: 1.2rem; color: var(--ink); }
+.unsupported #sorry { display: grid; }
+
+@media (max-aspect-ratio: 4/5) {
+  #title { justify-content: flex-start; padding-top: 14vh; }
+  #title::before { background: linear-gradient(180deg, rgb(38 44 92 / 0.5), transparent 60%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #begin, #title, #hints { transition-duration: 0.01s; }
+}

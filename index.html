@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Little Wander</title>
+    <meta name="description" content="A small purple triangle, a quiet forest, and nowhere to be." />
+    <meta name="theme-color" content="#a9cfe0" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 8 7 23h18z' fill='%239b8de6' stroke='%239b8de6' stroke-width='10' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='16' r='2.6'/%3E%3Ccircle cx='20' cy='16' r='2.6'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="game" tabindex="-1" aria-label="A third-person walk through a low-poly forest"></canvas>
+    <main id="title">
+      <h1>Little<br />Wander</h1>
+      <p>A quiet forest, a lake, a meadow. Walk close to the glowing plants and they’ll sing.</p>
+      <button id="begin" type="button">Go for a walk</button>
+    </main>
+    <div id="hints">
+      <span class="keys"><b>WASD</b>walk</span><span class="keys"><b>Mouse</b>look</span><span class="keys"><b>Shift</b>run</span><span class="keys"><b>Space</b>hop</span>
+      <span class="touch"><b>Left thumb</b>walk</span><span class="touch"><b>Right thumb</b>look</span><span class="touch"><b>Tap</b>hop</span>
+    </div>
+    <button id="mute" type="button" aria-pressed="false" aria-label="Turn sound off" title="Sound (M)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
+        <path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11" />
+        <path class="off" d="m16 9.5 5 5m0-5-5 5" />
+      </svg>
+    </button>
+    <div id="stick"></div>
+    <p id="sorry">This walk needs WebGL 2. Try a recent version of Chrome, Edge, Firefox or Safari.</p>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
