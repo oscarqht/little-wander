@@ -1,2 +1,5 @@
 node_modules
 dist
+.worktrees
+.alpha-bro
+.raft
