@@ -21,7 +21,6 @@
         transition: opacity 0.65s ease, visibility 0s 0.65s;
       }
       .ready #loading-cover { opacity: 0; visibility: hidden; }
-      .unsupported #loading-cover { display: none; }
       @media (max-aspect-ratio: 4/5) {
         #loading-cover { object-position: 72% center; }
       }
@@ -51,7 +50,7 @@
       </svg>
     </button>
     <div id="stick"></div>
-    <p id="sorry">This walk needs WebGL 2. Try a recent version of Chrome, Edge, Firefox or Safari.</p>
+    <p id="sorry">This walk needs WebGL 2.</p>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
