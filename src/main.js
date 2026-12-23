@@ -92,7 +92,7 @@ resize();
 let playing = false;
 let hintTimer = 0;
 function begin() {
-  if (playing) return;
+  if (playing || frame === 0) return;
   playing = true;
   sound.start();
   document.body.classList.add('playing');
@@ -193,8 +193,6 @@ function tick(dt) {
     hintTimer -= dt * (walked > 6 ? 3 : 1);
     if (hintTimer <= 0) document.body.classList.add('quiet');
   }
-  const fade = post.grade.uFadeIn;
-  fade.value = Math.min(1, fade.value + dt * 0.8);
 }
 
 function draw() {
@@ -205,7 +203,8 @@ function draw() {
   water.renderReflection(camera, [grass, motes, leaves, flora.sparks.points, waterfall.spray]);
   world.mirror(false);
   post.render(scene, camera);
-  frame++;
+  // Reveal the fully graded scene only after it has been drawn to the canvas.
+  if (++frame === 1) document.body.classList.add('ready');
 }
 
 let last = performance.now();
@@ -231,7 +230,6 @@ function loop(now) {
   }
 }
 
-document.body.classList.add('ready');
 if (params.has('debug')) {
   window.wander = { THREE, renderer, scene, camera, player, rig, flora, sound, input, water, tick, draw, begin, post, scatter: world, get quality() { return quality; }, setTime: (t) => (time = t) };
 }
