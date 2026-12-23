@@ -97,7 +97,7 @@ export function createPost(renderer, sun) {
   );
   const grade = pass(
     /* glsl */ `
-    uniform sampler2D tMain; uniform sampler2D tBeams; uniform sampler2D tBloom; uniform vec2 uRes; uniform float uFadeIn; uniform float uBeams; uniform float uStroke; uniform float uPaint;
+    uniform sampler2D tMain; uniform sampler2D tBeams; uniform sampler2D tBloom; uniform vec2 uRes; uniform float uBeams; uniform float uStroke; uniform float uPaint;
     vec3 squash(vec2 uv) { vec3 c = texture2D(tMain, uv).rgb; return c / (1.0 + max(c.r, max(c.g, c.b))); }
     /** Kuwahara filter: each pixel takes the calmest of its four neighbourhoods,
         which melts detail into flat dabs while keeping silhouettes crisp. */
@@ -146,9 +146,9 @@ export function createPost(renderer, sun) {
       vec2 q = vUv - 0.5; q.x *= mix(1.0, uRes.x / uRes.y, 0.35);
       c *= 1.0 - smoothstep(0.38, 0.95, length(q)) * 0.2;
       c += (hash(gl_FragCoord.xy) - 0.5) / 160.0;
-      gl_FragColor = vec4(mix(vec3(0.80, 0.86, 0.95), c, uFadeIn), 1.0);
+      gl_FragColor = vec4(c, 1.0);
     }`,
-    { tMain: { value: main.texture }, tBeams: { value: beamsA.texture }, tBloom: { value: up[0].texture }, uRes: { value: new THREE.Vector2(1, 1) }, uFadeIn: { value: 0 }, uBeams: { value: 1 }, uStroke: { value: 1 }, uPaint: { value: 0.82 } },
+    { tMain: { value: main.texture }, tBeams: { value: beamsA.texture }, tBloom: { value: up[0].texture }, uRes: { value: new THREE.Vector2(1, 1) }, uBeams: { value: 1 }, uStroke: { value: 1 }, uPaint: { value: 0.82 } },
   );
 
   const draw = (quad, target) => {
