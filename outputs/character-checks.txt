@@ -1,0 +1,51 @@
+Desktop browser checks (Chromium, production build)
+PASS new player gets violet triangle #9180e6 663
+PASS Enter on character button opens picker, walk not started triangle
+PASS arrow keys pick shape live and save {"shape":"circle","color":"violet"}
+PASS Enter on a shape does not start walk 
+PASS Tab reaches colors, arrows change color {"shape":"circle","color":"rose"}
+PASS Enter on Done closes, walk not started, focus returns character
+PASS C opens and Esc closes 
+PASS mouse picks heart/coral 
+PASS choice restored by first revealed frame {"c":"#ea5f55","v":9290,"l":"Change character (Coral heart)"}
+PASS Enter starts the walk lock=game audio=running
+lock game
+PASS walking 4.10
+PASS mid-walk open: mouse released, stopped speed=0.001 lock=null
+PASS no movement/camera/zoom while open moved 0.0001
+PASS sound continues running
+char px / panel 913 542 386 214 471
+PASS character clear of panel 
+PASS H ignored while open 
+PASS close resumes same place lock=game focus=game
+PASS walk works again 4.01
+PASS Space hops, does not open picker 
+PASS camera offset cleared 
+PASS H hides both buttons 
+errors [] quality 1
+PASS fallback: broken json 
+PASS fallback: unknown shape 
+PASS fallback: unknown color 
+PASS fallback: null 
+PASS fallback: array 
+PASS fallback: number 
+PASS fallback: prototype key 
+PASS fallback: storage getter blocked 
+PASS fallback: quota exceeded 
+30 passed, 0 failed
+
+Touch checks
+PASS portrait touch: walked, paused by picker, no drift/look speed 7.1
+PASS portrait touch: resumes 
+PASS small touch: walked, paused by picker, no drift/look speed 7.1
+PASS small touch: resumes 
+PASS landscape touch: walked, paused by picker, no drift/look speed 7.1
+PASS landscape touch: resumes 
+PASS tablet touch: walked, paused by picker, no drift/look speed 7.1
+PASS tablet touch: resumes 
+
+Restore after reload in other engines
+webkit [ 'Change character (Moss hexagon)', true ] errs []
+firefox [ 'Change character (Moss hexagon)', true ] errs []
+
+default vs original: geometry true color 9180e6 9180e6 face true max pixel diff 0 channels>2 0

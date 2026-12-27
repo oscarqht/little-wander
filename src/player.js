@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clamp, damp, wrapAngle, lerp, U } from './shared.js';
 import { WATER_Y, WORLD_RADIUS, START, groundAt } from './terrain.js';
 import { surfaceAt } from './scatter.js';
+import { DEPTH, pillowGeometry, shapeOf, colorOf } from './character.js';
 
 // The character is traced from the reference art: pixel coordinates in, metres out.
 const S = 1.5 / 1033;
@@ -9,7 +10,7 @@ const px = (x) => (x - 626) * S;
 const py = (y) => (1143 - y) * S;
 const CORNERS = [[962, 917], [626, 336], [290, 917]].map(([x, y]) => [px(x), py(y)]);
 const R = 226 * S;
-const DEPTH = 0.31;
+const FACE_Y = 0.83;
 
 /** Rounded triangle inflated into a soft pillow with flat front and back. */
 function bodyGeometry() {
@@ -75,11 +76,12 @@ function soft(color, { glow = 0.1, rim = 0 } = {}) {
   return m;
 }
 
-export function createPlayer(scene) {
+export function createPlayer(scene, look) {
   const root = new THREE.Group();
   const pivot = new THREE.Group();
   root.add(pivot);
-  const body = new THREE.Mesh(bodyGeometry(), soft('#9180e6', { glow: 0.16, rim: 0.75 }));
+  const bodies = { triangle: bodyGeometry() };
+  const body = new THREE.Mesh(bodies.triangle, soft(colorOf('violet').hex, { glow: 0.16, rim: 0.75 }));
   body.castShadow = true;
   body.receiveShadow = true;
   pivot.add(body);
@@ -163,11 +165,27 @@ export function createPlayer(scene) {
   let float = 0;
   const gaze = new THREE.Vector2();
 
+  const setLook = ({ shape, color }) => {
+    body.geometry = bodies[shape] ??= pillowGeometry(shape);
+    body.material.color.set(colorOf(color).hex);
+    body.material.emissive.set(colorOf(color).hex);
+    // The face is drawn for the triangle; other shapes move and scale it to fit.
+    const [y, size] = shapeOf(shape).face ?? [FACE_Y, 1];
+    face.position.y = y - FACE_Y * size;
+    face.scale.set(size, size, 1);
+  };
+  setLook(look);
+
   const api = {
     root,
     pos,
     body,
     speed: 0,
+    /** Purely cosmetic: movement and collision never depend on it. */
+    setLook(next) {
+      setLook(next);
+      land = -0.12; // a small squash to greet the new look
+    },
     get yaw() {
       return yaw;
     },

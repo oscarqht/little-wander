@@ -9,7 +9,7 @@ export function createInput(canvas) {
 
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (!e.repeat) listeners[e.code]?.();
+    if (!e.repeat) listeners[e.code]?.(e);
     if (!state.enabled) return;
     if (MOVE[e.code] || e.code === 'Space') e.preventDefault();
     if (e.code === 'Space' && !e.repeat) state.jump = true;
@@ -32,6 +32,21 @@ export function createInput(canvas) {
       /* drag-to-look still works */
     }
   };
+  /** Let go of everything held, including the mouse. */
+  state.release = () => {
+    keys.clear();
+    touches.clear();
+    drag = stick = null;
+    pinch = 0;
+    knob.style.display = 'none';
+    state.lookX = state.lookY = state.zoom = 0;
+    state.jump = false;
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+  };
+  document.addEventListener('pointerlockchange', () => {
+    // a capture granted late, after the walk was paused
+    if (!state.enabled && document.pointerLockElement === canvas) document.exitPointerLock();
+  });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
     if (!state.enabled) return;
