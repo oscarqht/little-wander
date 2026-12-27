@@ -1,0 +1,16 @@
+
+> little-wander@1.0.0 build
+> vite build
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 29 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-BIJY7QQ_.js
+[plugin vite:singlefile] Inlining: style-wuX7uw3o.css
+computing gzip size...
+dist/index.html  1,597.97 kB │ gzip: 775.30 kB
+
+✓ built in 146ms

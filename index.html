@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#a9cfe0" />
     <style>
       /* Style the cover before the game module loads. */
-      body:not(.ready) :is(#title, #mute), body:not(.unsupported) #sorry { visibility: hidden; }
+      body:not(.ready) :is(#title, #mute, #character), body:not(.unsupported) #sorry { visibility: hidden; }
       #loading-cover {
         position: fixed;
         inset: 0;
@@ -39,9 +39,13 @@
       <button id="begin" type="button">Go for a walk</button>
     </main>
     <div id="hints">
-      <span class="keys"><b>WASD</b>walk</span><span class="keys"><b>Mouse</b>look</span><span class="keys"><b>Shift</b>run</span><span class="keys"><b>Space</b>hop</span>
+      <span class="keys"><b>WASD</b>walk</span><span class="keys"><b>Mouse</b>look</span><span class="keys"><b>Shift</b>run</span><span class="keys"><b>Space</b>hop</span><span class="keys"><b>C</b>character</span>
       <span class="touch"><b>Left thumb</b>walk</span><span class="touch"><b>Right thumb</b>look</span><span class="touch"><b>Tap</b>hop</span>
     </div>
+    <button id="character" type="button" aria-label="Change character" aria-expanded="false" aria-controls="picker" title="Character (C)">
+      <svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path fill="currentColor" /></svg>
+    </button>
+    <section id="picker" role="dialog" aria-labelledby="picker-title" hidden></section>
     <button id="mute" type="button" aria-pressed="false" aria-label="Turn sound off" title="Sound (M)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />

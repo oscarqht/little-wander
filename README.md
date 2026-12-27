@@ -16,13 +16,16 @@ A small purple triangle, a quiet forest, and nowhere to be.
 
 `M` toggles sound, `H` hides the interface for screenshots.
 
+`C` or the button beside the sound button opens the character picker: 13 shapes and 10 colors, purely
+for looks. During a walk it pauses you, not the forest. Your choice is remembered in this browser.
+
 ## Develop
 
     npm install
     npm run dev      # live reload
     npm run build    # writes dist/index.html
 
-Where to tweak: `src/terrain.js` (lake, cliff, hill, meadow, paths, ground colours),
+Where to tweak: `src/character.js` (shapes, colors, saved choice), `src/terrain.js` (lake, cliff, hill, meadow, paths, ground colours),
 `src/scatter.js` (trees, rocks, bridge, plants), `src/foliage.js` (leafy canopies),
 `src/textures.js` (painted textures), `src/waterfall.js`, `src/atmosphere.js` (sky, clouds, lake),
 `src/drift.js` (grass, falling leaves), `src/flora.js` (musical plants and melodies),

@@ -13,6 +13,8 @@ import { createFlora, floraSpots } from './flora.js';
 import { createPlayer, createCameraRig } from './player.js';
 import { createPost } from './post.js';
 import { createInput } from './input.js';
+import { loadLook, saveLook } from './character.js';
+import { createPicker } from './picker.js';
 import { Soundscape } from './audio.js';
 
 const $ = (s) => document.querySelector(s);
@@ -59,7 +61,8 @@ const leaves = createFallingLeaves(scene);
 const motes = createMotes(scene);
 const critters = createCritters(scene);
 const flora = createFlora(scene);
-const player = createPlayer(scene);
+const look = loadLook();
+const player = createPlayer(scene, look);
 const rig = createCameraRig(camera);
 const post = createPost(renderer, sun);
 const input = createInput(canvas);
@@ -92,7 +95,7 @@ resize();
 let playing = false;
 let hintTimer = 0;
 function begin() {
-  if (playing || frame === 0) return;
+  if (playing || picker.open || frame === 0) return;
   playing = true;
   sound.start();
   document.body.classList.add('playing');
@@ -102,7 +105,23 @@ function begin() {
   $('#begin').blur();
 }
 $('#begin').addEventListener('click', begin);
-input.on('Enter', begin);
+input.on('Enter', (e) => e.target !== $('#character') && begin());
+const picker = createPicker(look, {
+  onChange(next) {
+    player.setLook(next);
+    saveLook(next);
+  },
+  onToggle(open) {
+    input.enabled = playing && !open;
+    if (open) input.release();
+    else if (playing) {
+      canvas.focus({ preventScroll: true });
+      if (matchMedia('(pointer: fine)').matches) input.lock();
+    }
+  },
+});
+input.on('KeyC', () => frame > 0 && picker.toggle());
+input.on('Escape', () => picker.toggle(false));
 const muteBtn = $('#mute');
 function toggleMute() {
   sound.setMuted(!sound.muted);
@@ -114,7 +133,7 @@ muteBtn.addEventListener('click', () => {
   muteBtn.blur();
 });
 input.on('KeyM', toggleMute);
-input.on('KeyH', () => playing && document.body.classList.toggle('bare'));
+input.on('KeyH', () => playing && !picker.open && document.body.classList.toggle('bare'));
 document.addEventListener('visibilitychange', () => {
   if (!sound.ready) return;
   document.hidden ? sound.ctx.suspend() : sound.ctx.resume();
@@ -137,6 +156,27 @@ const panOf = (x, z) => {
   const dz = z - camera.position.z;
   return (dx * right.x + dz * right.z) / (Math.hypot(dx, dz) || 1);
 };
+/** While the picker is open, slide the picture so the character stays in the part left uncovered. */
+const slide = new THREE.Vector2();
+const spot = new THREE.Vector3();
+function frameCharacter(dt) {
+  let x = 0;
+  let y = 0;
+  if (picker.open) {
+    const box = picker.panel.getBoundingClientRect();
+    spot.set(player.pos.x, player.pos.y + 0.8, player.pos.z).project(camera);
+    if (camera.aspect < 0.8) y = box.top / 2 - ((0.5 - spot.y / 2) * innerHeight - slide.y);
+    else x = (box.right + innerWidth) / 2 - ((0.5 + spot.x / 2) * innerWidth - slide.x);
+  }
+  const k = damp(6, dt);
+  slide.x += (x - slide.x) * k;
+  slide.y += (y - slide.y) * k;
+  if (picker.open || slide.length() > 0.5) camera.setViewOffset(innerWidth, innerHeight, -slide.x, -slide.y, innerWidth, innerHeight);
+  else if (camera.view?.enabled) {
+    slide.set(0, 0);
+    camera.clearViewOffset();
+  }
+}
 const events = {
   step: (s, wet) => sound.step(s, wet),
   ripple: (x, z, s) => water.ripple(x, z, s),
@@ -172,10 +212,11 @@ function tick(dt) {
   const cos = Math.cos(rig.yaw);
   move.set(input.x * cos - input.y * sin, -input.x * sin - input.y * cos);
   if (!playing) move.set(0, 0);
-  player.update(dt, time, { move, run: input.run, jump: input.jump && playing, camYaw: rig.yaw, attention, title: !playing }, world.resolve, events);
+  player.update(dt, time, { move, run: input.run, jump: input.jump && playing, camYaw: rig.yaw, attention, title: !playing || picker.open }, world.resolve, events);
   input.lookX = input.lookY = input.zoom = 0;
   input.jump = false;
   rig.update(dt, time, player, playing);
+  frameCharacter(dt);
 
   attention = flora.update(time, dt, player.pos, playing ? (midi, kind, p, level) => sound.flora(midi, kind, panOf(p.x, p.z), level) : null);
   critters.update(time);
@@ -188,7 +229,7 @@ function tick(dt) {
     sound.update({ wind: U.uWind.value, forest, lake, fall: fall * fall });
   }
 
-  if (playing && hintTimer > 0) {
+  if (playing && !picker.open && hintTimer > 0) {
     walked += player.speed * dt;
     hintTimer -= dt * (walked > 6 ? 3 : 1);
     if (hintTimer <= 0) document.body.classList.add('quiet');
